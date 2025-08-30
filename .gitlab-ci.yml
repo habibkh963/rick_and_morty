@@ -11,9 +11,16 @@ build:
   image: cirrusci/flutter:stable
   stage: build
   before_script:
-    - flutter upgrade
-    - flutter pub get
+    - apt-get update && apt-get install -y openjdk-17-jdk
+    - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+    - export PATH=$JAVA_HOME/bin:$PATH
+    - echo "org.gradle.java.home=$JAVA_HOME" >> android/gradle.properties
+
+    - flutter doctor
+
   script:
+    - flutter clean
+    - flutter pub get
     - flutter build apk --release --keystore=/tmp/my-release-key.jks --store-password=$ANDROID_KEYSTORE_PASSWORD --key-password=$KEY_PASSWORD --key-alias=$KEY_ALIAS
   artifacts:
     paths:
