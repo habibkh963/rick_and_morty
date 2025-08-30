@@ -1,0 +1,39 @@
+stages:
+  - build
+  - release
+
+cache:
+  paths:
+    - .pub-cache/
+    - build/
+
+build:
+  image: cirrusci/flutter:stable
+  stage: build
+  before_script:
+    - flutter channel stable
+    - flutter upgrade
+    - flutter pub get
+  script:
+    - echo "$ANDROID_KEYSTORE" | base64 --decode > /tmp/my-release-key.jks
+    - flutter build apk --release --keystore=/tmp/my-release-key.jks --store-password=$ANDROID_KEYSTORE_PASSWORD --key-password=$KEY_PASSWORD --key-alias=$KEY_ALIAS
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/release/app-release.apk
+
+release:
+  image: ruby:2.7
+  stage: release
+  before_script:
+    - gem install gitlab
+  script:
+    - |
+      curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+        --data "name=Release $CI_COMMIT_REF_NAME" \
+        --data "tag_name=$CI_COMMIT_REF_NAME" \
+        --data "description=Automated release build of commit $CI_COMMIT_SHA" \
+        --data "assets[links][0][name]=app-release.apk" \
+        --data "assets[links][0][url]=$CI_API_V4_URL/projects/$CI_PROJECT_ID/uploads/$CI_COMMIT_REF_NAME/app-release.apk" \
+        "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/releases"
+  only:
+    - master

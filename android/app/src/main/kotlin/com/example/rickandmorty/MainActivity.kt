@@ -1,4 +1,4 @@
-package com.example.rickandmorty
+package com.rickAndMorty.rickandmorty
 
 import io.flutter.embedding.android.FlutterActivity
 

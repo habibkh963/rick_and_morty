@@ -29,7 +29,7 @@ class BottomNavBarCubit extends Cubit<BottomNavBarState> {
 
   @override
   Future<void> close() {
-    // _sub?.cancel();
+    
     return super.close();
   }
 }

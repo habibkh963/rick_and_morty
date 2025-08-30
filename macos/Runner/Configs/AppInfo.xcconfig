@@ -8,7 +8,7 @@
 PRODUCT_NAME = rickandmorty
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.rickandmorty
+PRODUCT_BUNDLE_IDENTIFIER = com.rickAndMorty.rickandmorty
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.
