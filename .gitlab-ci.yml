@@ -20,7 +20,7 @@ build:
   script:
     - flutter clean
     - flutter pub get
-    - flutter build apk --release --keystore=/tmp/my-release-key.jks --store-password=$ANDROID_KEYSTORE_PASSWORD --key-password=$KEY_PASSWORD --key-alias=$KEY_ALIAS
+    - flutter build apk --release
   artifacts:
     paths:
       - build/app/outputs/flutter-apk/release/app-release.apk
