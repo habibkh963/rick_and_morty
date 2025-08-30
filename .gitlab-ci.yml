@@ -8,14 +8,13 @@ cache:
     - build/
 
 build:
-  image: cirrusci/flutter:stable
+  image: instrumentisto/flutter:latest
   stage: build
   before_script:
     - apt-get update && apt-get install -y openjdk-17-jdk
     - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
     - export PATH=$JAVA_HOME/bin:$PATH
     - echo "org.gradle.java.home=$JAVA_HOME" >> android/gradle.properties
-
     - flutter doctor
 
   script:
