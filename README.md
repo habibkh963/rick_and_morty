@@ -1,16 +1,15 @@
-# rickandmorty
+# Rick And Morty Task
 
-A new Flutter project.
+Flutter project : Flutter 3.35.3 ,Dart 2.9
 
-## Getting Started
 
-This project is a starting point for a Flutter application.
 
-A few resources to get you started if this is your first Flutter project:
+## Key Features:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+This project is Contains First Screen of Characters And Other One For Favorites .
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+A few resources to get you started if you want to check this project:
+
+- [First: I have Implement both GraphQl and Rest API && Hive  check => ](MIGRATION_NOTES.md)
+- [Second: Implementing Dark Mode](DARK_MODE_IMPLEMENTATION.md)
+- [Thired: Implementing Animation For Add To Favorites](ANIMATIONS_IMPLEMENTATION.md)

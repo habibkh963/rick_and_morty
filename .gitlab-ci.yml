@@ -11,11 +11,9 @@ build:
   image: cirrusci/flutter:stable
   stage: build
   before_script:
-    - flutter channel stable
     - flutter upgrade
     - flutter pub get
   script:
-    - echo "$ANDROID_KEYSTORE" | base64 --decode > /tmp/my-release-key.jks
     - flutter build apk --release --keystore=/tmp/my-release-key.jks --store-password=$ANDROID_KEYSTORE_PASSWORD --key-password=$KEY_PASSWORD --key-alias=$KEY_ALIAS
   artifacts:
     paths:
