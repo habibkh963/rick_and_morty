@@ -32,12 +32,22 @@ release:
     - gem install gitlab
   script:
     - |
-      curl --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
-        --data "name=Release $CI_COMMIT_REF_NAME" \
-        --data "tag_name=$CI_COMMIT_REF_NAME" \
-        --data "description=Automated release build of commit $CI_COMMIT_SHA" \
-        --data "assets[links][0][name]=app-release.apk" \
-        --data "assets[links][0][url]=$CI_API_V4_URL/projects/$CI_PROJECT_ID/uploads/$CI_COMMIT_REF_NAME/app-release.apk" \
-        "https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/releases"
+      curl --request POST \
+        --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data "{
+          \"name\": \"Release $CI_COMMIT_REF_NAME\",
+          \"tag_name\": \"$CI_COMMIT_REF_NAME\",
+          \"description\": \"Automated release build\",
+          \"assets\": {
+            \"links\": [
+              {
+                \"name\": \"Download APK\",
+                \"url\": \"${CI_PROJECT_URL}/-/jobs/${CI_JOB_ID}/artifacts/download\"
+              }
+            ]
+          }
+        }" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
   only:
     - master
