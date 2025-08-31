@@ -26,7 +26,7 @@ build:
       - build/app/outputs/flutter-apk/release/app-release.apk
 
 release:
-  image: ruby:2.7
+  image: ruby:3.2
   stage: release
   before_script:
     - gem install gitlab

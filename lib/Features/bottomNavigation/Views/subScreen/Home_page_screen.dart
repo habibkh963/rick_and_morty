@@ -25,7 +25,7 @@ class HomePageScreen extends StatelessWidget {
   });
   final BottomNavBarCubit bottomNavBarCubit;
   final GlobalKey<ScaffoldState> scaffoldKey;
-  bool? connectedToNetwork;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ThemeCubit, ThemeState>(
@@ -124,18 +124,12 @@ class HomePageScreen extends StatelessWidget {
               //body
               Expanded(
                 child: BlocProvider(
-                  create: (context) => HomePageCubit(context),
+                  create: (context) => HomePageCubit(context)..getCharacters(),
                   child: BlocBuilder<HomePageCubit, HomePageState>(
                     builder: (context, state) {
                       HomePageCubit homePageCubit =
                           context.read<HomePageCubit>();
 
-                      // Load characters on first build
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (homePageCubit.home == null) {
-                          homePageCubit.getCharacters();
-                        }
-                      });
                       //GraphQl Code Implementation Commented I Made It Both Ways
                       //  return Query(
                       //               options: QueryOptions(
@@ -157,173 +151,170 @@ class HomePageScreen extends StatelessWidget {
                       //                 homePageCubit.setFetchMoreFunction = fetchMore;
                       //                 return ((result.isLoading || state is HomePageLoading) &&
                       //                         (!homePageCubit.loadingMore))
-                      return BlocBuilder<HomePageCubit, HomePageState>(
-                        builder: (context, state) {
-                          return (state is HomePageLoading &&
-                                  !homePageCubit.loadingMore)
-                              ? LoadingSkeletonEffect.home()
-                              : state is HomePageError
-                              ? RefreshIndicator(
-                                onRefresh: () async {
-                                  homePageCubit.refetchData();
-                                },
-                                child: SingleChildScrollView(
-                                  physics: AlwaysScrollableScrollPhysics(),
-                                  child: Column(
-                                    children: [
-                                      SizedBox(
-                                        height: media(context).height * 0.300,
-                                      ),
-                                      Align(
-                                        alignment: Alignment.center,
-                                        child: Icon(
-                                          connectedToNetwork ?? false
-                                              ? Icons.refresh
-                                              : Icons.wifi,
-                                          color: AppColor.scondaryColor,
-                                          size:
-                                              connectedToNetwork ?? false
-                                                  ? 25.w
-                                                  : 50.w,
-                                        ),
-                                      ),
-                                      SizedBox(height: 10.h),
-                                      connectedToNetwork ?? false
-                                          ? SizedBox()
-                                          : Text(
-                                            'Check Your Internet Connection',
-                                            style: customStyle(
-                                              AppColor.appColor,
-                                              16.sp,
-                                              FontWeight.w400,
-                                            ),
-                                          ),
-                                      SizedBox(height: 3.h),
-                                      Text(
-                                        'Swipe Down To Refresh',
+                      return (state is HomePageLoading &&
+                              !homePageCubit.loadingMore)
+                          ? LoadingSkeletonEffect.home()
+                          : state is HomePageError
+                          ? RefreshIndicator(
+                            onRefresh: () async {
+                              homePageCubit.refetchData();
+                            },
+                            child: SingleChildScrollView(
+                              physics: AlwaysScrollableScrollPhysics(),
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    height: media(context).height * 0.300,
+                                  ),
+                                  Align(
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      homePageCubit.connectedToNetwork ?? false
+                                          ? Icons.refresh
+                                          : Icons.wifi,
+                                      color: AppColor.scondaryColor,
+                                      size:
+                                          homePageCubit.connectedToNetwork ??
+                                                  false
+                                              ? 25.w
+                                              : 50.w,
+                                    ),
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  homePageCubit.connectedToNetwork ?? false
+                                      ? SizedBox()
+                                      : Text(
+                                        'Check Your Internet Connection',
                                         style: customStyle(
                                           AppColor.appColor,
                                           16.sp,
                                           FontWeight.w400,
                                         ),
                                       ),
-                                    ],
+                                  SizedBox(height: 3.h),
+                                  Text(
+                                    'Swipe Down To Refresh',
+                                    style: customStyle(
+                                      AppColor.appColor,
+                                      16.sp,
+                                      FontWeight.w400,
+                                    ),
                                   ),
-                                ),
-                              )
-                              : Padding(
-                                padding: EdgeInsets.all(10.0.w),
-                                child:
-                                    homePageCubit
-                                                .home
-                                                ?.characters
-                                                ?.results
-                                                ?.isEmpty ??
-                                            true
-                                        ? Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            SizedBox(
-                                              height:
-                                                  media(context).height * 0.15,
-                                            ),
-                                            Image.asset(
-                                              Assets.of(context).icon.morty_png,
-                                              width: media(context).width * 0.5,
-                                            ),
-                                            SizedBox(height: 8.h),
-                                            Text(
-                                              'No Elements',
-                                              textAlign: TextAlign.center,
-                                              style: customStyle(
-                                                AppColor.darkText,
-                                                16.sp,
-                                                FontWeight.w700,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                        : Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              'Characters :',
-                                              style: customStyle(
-                                                AppTheme.text,
-                                                18.sp,
-                                                FontWeight.w500,
-                                              ),
-                                            ),
-                                            // SizedBox(height: 10.h),
-                                            Expanded(
-                                              child: RefreshIndicator(
-                                                onRefresh: () async {
-                                                  homePageCubit.refetchData();
-                                                },
-                                                child: ListView.builder(
-                                                  controller:
-                                                      homePageCubit
-                                                          .scrollController,
-                                                  itemCount:
-                                                      (homePageCubit
-                                                                      .home
-                                                                      ?.characters
-                                                                      ?.results
-                                                                      ?.length ??
-                                                                  0) >
-                                                              0
-                                                          ? ((homePageCubit
-                                                                      .home
-                                                                      ?.characters
-                                                                      ?.results
-                                                                      ?.length ??
-                                                                  0) +
-                                                              1)
-                                                          : 0,
-
-                                                  itemBuilder:
-                                                      (context, index) =>
-                                                          index ==
-                                                                  ((homePageCubit
-                                                                          .home
-                                                                          ?.characters
-                                                                          ?.results
-                                                                          ?.length ??
-                                                                      0))
-                                                              ? Center(
-                                                                child:
-                                                                    homePageCubit
-                                                                            .loadingMore
-                                                                        ? CupertinoActivityIndicator(
-                                                                          color:
-                                                                              AppColor.appColor,
-                                                                        )
-                                                                        : SizedBox(),
-                                                              )
-                                                              : CharectersWidget(
-                                                                results:
-                                                                    homePageCubit
-                                                                        .home
-                                                                        ?.characters
-                                                                        ?.results?[index]!,
-                                                                homePageCubit:
-                                                                    homePageCubit,
-                                                              ),
-                                                ),
-                                              ),
-                                            ),
-                                            // SizedBox(height: 100.h),
-                                          ],
+                                ],
+                              ),
+                            ),
+                          )
+                          : Padding(
+                            padding: EdgeInsets.all(10.0.w),
+                            child:
+                                homePageCubit
+                                            .home
+                                            ?.characters
+                                            ?.results
+                                            ?.isEmpty ??
+                                        true
+                                    ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        SizedBox(
+                                          height: media(context).height * 0.15,
                                         ),
-                              );
-                        },
-                      );
+                                        Image.asset(
+                                          Assets.of(context).icon.morty_png,
+                                          width: media(context).width * 0.5,
+                                        ),
+                                        SizedBox(height: 8.h),
+                                        Text(
+                                          'No Elements',
+                                          textAlign: TextAlign.center,
+                                          style: customStyle(
+                                            AppColor.darkText,
+                                            16.sp,
+                                            FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                    : Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Characters :',
+                                          style: customStyle(
+                                            AppTheme.text,
+                                            18.sp,
+                                            FontWeight.w500,
+                                          ),
+                                        ),
+                                        // SizedBox(height: 10.h),
+                                        Expanded(
+                                          child: RefreshIndicator(
+                                            onRefresh: () async {
+                                              homePageCubit.refetchData();
+                                            },
+                                            child: ListView.builder(
+                                              controller:
+                                                  homePageCubit
+                                                      .scrollController,
+                                              itemCount:
+                                                  (homePageCubit
+                                                                  .home
+                                                                  ?.characters
+                                                                  ?.results
+                                                                  ?.length ??
+                                                              0) >
+                                                          0
+                                                      ? ((homePageCubit
+                                                                  .home
+                                                                  ?.characters
+                                                                  ?.results
+                                                                  ?.length ??
+                                                              0) +
+                                                          1)
+                                                      : 0,
+
+                                              itemBuilder:
+                                                  (context, index) =>
+                                                      index ==
+                                                              ((homePageCubit
+                                                                      .home
+                                                                      ?.characters
+                                                                      ?.results
+                                                                      ?.length ??
+                                                                  0))
+                                                          ? Center(
+                                                            child:
+                                                                homePageCubit
+                                                                        .loadingMore
+                                                                    ? CupertinoActivityIndicator(
+                                                                      color:
+                                                                          AppColor
+                                                                              .appColor,
+                                                                    )
+                                                                    : SizedBox(),
+                                                          )
+                                                          : CharectersWidget(
+                                                            results:
+                                                                homePageCubit
+                                                                    .home
+                                                                    ?.characters
+                                                                    ?.results?[index]!,
+                                                            homePageCubit:
+                                                                homePageCubit,
+                                                          ),
+                                            ),
+                                          ),
+                                        ),
+                                        // SizedBox(height: 100.h),
+                                      ],
+                                    ),
+                          );
                     },
                   ),
                 ),

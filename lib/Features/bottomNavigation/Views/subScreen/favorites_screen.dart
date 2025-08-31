@@ -93,7 +93,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           Icon(
             Icons.favorite_border,
             size: 80.sp,
-            color: Colors.white.withOpacity(0.5),
+            color: AppTheme.text.withOpacity(0.5),
           ),
           SizedBox(height: 16.h),
           Text(
@@ -257,7 +257,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           isFavorite: true,
           size: 24.w,
           iconColor: Colors.red,
-          onPressed: () {},
+          onPressed: () {
+            context.read<FavoritesCubit>().removeFromFavorites(character.id);
+
+            showAnimatedToast(
+              context,
+              message: '${character!.name} removed from favorites',
+              icon: Icons.favorite_border,
+              backgroundColor: Colors.orange,
+            );
+          },
         ),
       ),
     );
